@@ -3,6 +3,8 @@ title: 'De Dados Tabulares a Embeddings: Repensando a Engenharia de Features'
 description: 'E se pudéssemos eliminar a engenharia de features convertendo dados tabulares em texto e depois em embeddings vetoriais? Uma exploração do framework tab2vec e o que os experimentos revelaram.'
 pubDate: 2025-11-10
 tags: ['Machine Learning', 'Embeddings', 'Engenharia de Features', 'PLN']
+editorial: true
+translationKey: 'tabular-data-to-embeddings'
 lang: 'pt'
 ---
 
