@@ -1,0 +1,52 @@
+---
+import { getCollection } from 'astro:content';
+import EditorialLayout from '../../layouts/EditorialLayout.astro';
+import Projection from './Projection.astro';
+
+interface Props { lang: 'en' | 'pt' }
+const { lang } = Astro.props;
+const pt = lang === 'pt';
+const posts = (await getCollection('blog'))
+  .filter(post => !post.data.draft && post.data.lang === lang)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const featured = posts.find(post => post.data.editorial && post.data.translationKey === 'tabular-data-to-embeddings');
+const format = new Intl.DateTimeFormat(pt ? 'pt-BR' : 'en-US', { dateStyle: 'long', timeZone: 'UTC' });
+const description = pt ? 'Artigos sobre Machine Learning, Deep Learning e Data Science'
+  : 'Articles on Machine Learning, Deep Learning, and Data Science';
+const base = pt ? '/pt/blog/' : '/blog/';
+---
+<EditorialLayout title="Blog | Fernando Wittmann" description={description} lang={lang} alternateUrl={pt ? '/blog/' : '/pt/blog/'}>
+  <header class="index-title">
+    <h1>Blog</h1>
+    <p>{description}</p>
+  </header>
+  {posts.length === 0 && <p>{pt ? 'Nenhum artigo publicado ainda.' : 'No posts published yet.'}</p>}
+  {featured && (
+    <article class="feature">
+      <a href={base + featured.slug}>
+        <div>
+          <div class="kicker">{pt ? 'Em destaque' : 'Featured'}</div>
+          <h2>{featured.data.title}</h2>
+          <p>{featured.data.description}</p>
+          <div class="ed-meta"><time datetime={featured.data.pubDate.toISOString()}>{format.format(featured.data.pubDate)}</time>
+            <span>{pt ? 'Ler artigo' : 'Read article'} ↗</span></div>
+        </div>
+        <Projection />
+      </a>
+    </article>
+  )}
+  <div class="archive">
+    {posts.filter(post => post !== featured).map(({data, slug}) => (
+      <article>
+        <a href={base + slug}>
+          <time datetime={data.pubDate.toISOString()}>{format.format(data.pubDate)}</time>
+          <div>
+            <h2>{data.title}</h2>
+            <p>{data.description}</p>
+            <div class="ed-meta">{data.tags?.join('  ·  ')}</div>
+          </div>
+        </a>
+      </article>
+    ))}
+  </div>
+</EditorialLayout>

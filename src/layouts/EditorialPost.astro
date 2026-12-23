@@ -1,0 +1,115 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import type { MarkdownHeading } from 'astro';
+import EditorialLayout from './EditorialLayout.astro';
+import Projection from '../components/editorial/Projection.astro';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  headings: MarkdownHeading[];
+}
+const { post, headings } = Astro.props;
+const { title, description, lang, pubDate, updatedDate, tags, translationKey } = post.data;
+const pt = lang === 'pt';
+const index = pt ? '/pt/blog' : '/blog';
+const format = new Intl.DateTimeFormat(pt ? 'pt-BR' : 'en-US', { dateStyle: 'long', timeZone: 'UTC' });
+const minutes = Math.ceil(post.body.trim().split(/\s+/).length / 200);
+const other = translationKey && (await getCollection('blog')).find(entry =>
+  !entry.data.draft && entry.data.lang !== lang && entry.data.translationKey === translationKey
+);
+const alternateUrl = other ? (pt ? '/blog/' : '/pt/blog/') + other.slug + '/' : undefined;
+const sections = headings.filter(h => h.depth === 2);
+const translated = other ? (await other.render()).headings.filter(h => h.depth === 2) : [];
+// The pilot translations have parallel H2s. Fall back to the article if they diverge.
+const paired = translated.length === sections.length;
+const [topic, ...subtitle] = title.split(': ');
+const contents = pt ? 'Neste artigo' : 'In this article';
+---
+<EditorialLayout title={title} description={description} lang={lang} alternateUrl={alternateUrl} article>
+  <article class="essay">
+    <header class="essay-title">
+      <div>
+        <div class="kicker"><a href={index}>Blog</a> &nbsp;/&nbsp; {tags?.[0]}</div>
+        <h1>{topic}{subtitle.length > 0 && <>: <em>{subtitle.join(': ')}</em></>}</h1>
+        <div class="ed-meta">
+          <time datetime={pubDate.toISOString()}>{format.format(pubDate)}</time>
+          <span>·</span>
+          <span>{minutes} {pt ? 'min de leitura' : 'min read'}</span>
+          {updatedDate && <span>{pt ? 'Atualizado em' : 'Updated on'} {format.format(updatedDate)}</span>}
+        </div>
+      </div>
+      {translationKey === 'tabular-data-to-embeddings' && <Projection />}
+    </header>
+    <div class="reader">
+      {sections.length > 0 && (
+        <aside class="toc">
+          <details open>
+            <summary>{contents}</summary>
+            <nav aria-label={contents}>
+              {sections.map(({ slug, text }, i) => (
+                <a href={'#' + slug} data-target={slug} data-translation={paired ? translated[i].slug : undefined}>
+                  <span>{String(i + 1).padStart(2, '0')}</span>{text}
+                </a>
+              ))}
+            </nav>
+          </details>
+        </aside>
+      )}
+      <div class="copy">
+        <div id="article-text"><slot /></div>
+        <div class="ed-meta end-tags">{tags?.join('  ·  ')}</div>
+        <a class="back" href={index}>← {pt ? 'Voltar para o blog' : 'Back to blog'}</a>
+      </div>
+    </div>
+  </article>
+</EditorialLayout>
+
+<script>
+  const header = document.querySelector<HTMLElement>('.masthead')!;
+  const copy = document.getElementById('article-text')!;
+  const bar = document.querySelector<HTMLElement>('.read-progress')!;
+  const toc = document.querySelector<HTMLDetailsElement>('.toc details');
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.toc a'));
+  const headings = links.map(link => document.getElementById(link.dataset.target!)!);
+  const other = document.querySelector<HTMLAnchorElement>('[data-alternate]');
+  const narrow = matchMedia('(max-width: 900px)');
+  const fitToc = () => { if (toc) toc.open = !narrow.matches; };
+  fitToc();
+  narrow.addEventListener('change', fitToc);
+  let current = -2;
+  let queued = false;
+  function update() {
+    queued = false;
+    const top = header.getBoundingClientRect().bottom;
+    const rect = copy.getBoundingClientRect();
+    const progress = (top - rect.top) / Math.max(1, rect.height - innerHeight + top);
+    bar.style.transform = 'scaleX(' + Math.max(0, Math.min(1, progress)) + ')';
+    let active = -1;
+    for (let i = 0; i < headings.length; i++) {
+      if (headings[i].getBoundingClientRect().top > top + 65) break;
+      active = i;
+    }
+    // The last two sections can fit on screen together. Respect the selected
+    // heading when the browser has no more room to scroll it to the top.
+    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 1 && headings.length) {
+      const target = headings.findIndex(h => h.matches(':target') && h.getBoundingClientRect().top >= top);
+      active = target >= 0 ? target : headings.length - 1;
+    }
+    if (active === current) return;
+    current = active;
+    links.forEach((link, i) => {
+      if (i === active) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+    if (other) other.hash = links[active]?.dataset.translation ?? '';
+  }
+  function schedule() {
+    if (!queued) requestAnimationFrame(update);
+    queued = true;
+  }
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  window.addEventListener('hashchange', schedule);
+  new ResizeObserver(schedule).observe(copy);
+  update();
+</script>

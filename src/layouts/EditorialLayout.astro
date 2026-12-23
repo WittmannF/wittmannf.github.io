@@ -1,0 +1,92 @@
+---
+import Footer from '../components/Footer.astro';
+import '../styles/global.css';
+import '../styles/editorial.css';
+
+interface Props {
+  title: string;
+  description: string;
+  lang: 'en' | 'pt';
+  alternateUrl?: string;
+  article?: boolean;
+}
+
+const { title, description, lang, alternateUrl, article } = Astro.props;
+const pt = lang === 'pt';
+const root = pt ? '/pt' : '';
+const altLang = pt ? 'en' : 'pt-BR';
+const nav = [
+  [root + '/', pt ? 'Início' : 'Home'],
+  [root + '/blog', 'Blog'],
+  [root + '/hobbies', 'Hobbies'],
+  [root + '/projects', pt ? 'Projetos' : 'Projects'],
+];
+---
+
+<!doctype html>
+<html class="editorial" lang={pt ? 'pt-BR' : 'en'}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    {alternateUrl && <>
+      <link rel="alternate" hreflang={pt ? 'pt-BR' : 'en'} href={new URL(Astro.url.pathname, Astro.site)} />
+      <link rel="alternate" hreflang={altLang} href={new URL(alternateUrl, Astro.site)} />
+    </>}
+    <title>{title}</title>
+    <script is:inline>
+      const root = document.documentElement;
+      let choice;
+      try { choice = localStorage.getItem('blog-theme'); } catch {}
+      root.dataset.theme = choice === 'dark' || choice === 'light'
+        ? choice : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    </script>
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="ed-wrap mast-row">
+        <a class="signature" href={root + '/'}>Fernando Wittmann</a>
+        <nav aria-label={pt ? 'Principal' : 'Main'}>
+          {nav.map(([href, label]) => <a href={href} aria-current={label === 'Blog' ? 'location' : undefined}>{label}</a>)}
+        </nav>
+        <div class="ed-controls">
+          {alternateUrl && (
+            <div class="languages" role="group" aria-label={pt ? 'Idioma' : 'Language'}>
+              {(['en', 'pt'] as const).map(code => code === lang
+                ? <span aria-current="true">{code.toUpperCase()}</span>
+                : <a data-alternate href={alternateUrl} hreflang={altLang} lang={altLang}>{code.toUpperCase()}</a>)}
+            </div>
+          )}
+          <button id="ed-theme" type="button" aria-label={pt ? 'Modo escuro' : 'Dark mode'} hidden>
+            <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 13.1A9 9 0 0 1 10.9 3.2a9 9 0 1 0 9.9 9.9Z"/></svg>
+            <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+          </button>
+        </div>
+      </div>
+      {article && <div class="read-progress" aria-hidden="true"></div>}
+    </header>
+    <main class="ed-wrap"><slot /></main>
+    <Footer lang={lang} />
+    <script>
+      const html = document.documentElement;
+      const button = document.querySelector<HTMLButtonElement>('#ed-theme')!;
+      const sync = () => button.setAttribute('aria-pressed', String(html.dataset.theme === 'dark'));
+      sync();
+      button.hidden = false;
+      button.addEventListener('click', () => {
+        html.dataset.theme = html.dataset.theme === 'dark' ? 'light' : 'dark';
+        sync();
+        try { localStorage.setItem('blog-theme', html.dataset.theme); } catch {}
+      });
+      window.addEventListener('pageshow', () => {
+        try {
+          const saved = localStorage.getItem('blog-theme');
+          if (saved === 'dark' || saved === 'light') html.dataset.theme = saved;
+        } catch {}
+        sync();
+      });
+    </script>
+  </body>
+</html>

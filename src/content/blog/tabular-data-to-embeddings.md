@@ -3,6 +3,8 @@ title: 'From Tabular Data to Embeddings: Reimagining Feature Engineering'
 description: 'What if we could eliminate traditional feature engineering by converting raw tabular data into text and then into vector embeddings? Exploring the tab2vec framework and what the experiments revealed.'
 pubDate: 2025-11-10
 tags: ['Machine Learning', 'Embeddings', 'Feature Engineering', 'NLP']
+editorial: true
+translationKey: 'tabular-data-to-embeddings'
 lang: 'en'
 ---
 

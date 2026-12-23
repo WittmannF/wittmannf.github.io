@@ -1,0 +1,29 @@
+---
+/* A fixed illustration: table rows fan out into three clouds of points. */
+const rows = Array.from({ length: 9 }, (_, i) => 44 + i * 18);
+const centers = [[337, 54], [388, 130], [305, 181]];
+const points = Array.from({ length: 114 }, (_, i) => {
+  const group = i % 3;
+  const [x, y] = centers[group];
+  const radius = Math.sqrt(i / 3) * 6.3;
+  return {
+    x: Math.round(x + 1.25 * radius * Math.cos(i * 2.4)),
+    y: Math.round(y + radius * Math.sin(i * 2.4)),
+    accent: group === 1,
+  };
+});
+---
+<svg class="projection" viewBox="0 0 450 234" fill="none" aria-hidden="true">
+  <g stroke="currentColor" stroke-width=".8" opacity=".6">
+    {rows.map(y => <path d={`M15 ${y - 9}H123`} />)}
+    <path d="M15 197H123 M15 35V197 M42 35V197 M69 35V197 M96 35V197 M123 35V197" />
+    {points.slice(0, 45).map(({x, y, accent}, i) =>
+      <path d={`M123 ${rows[i % 9]} C195 ${rows[i % 9]} 220 ${y} ${x} ${y}`}
+        stroke={accent ? 'var(--rust)' : 'currentColor'} opacity=".47" />)}
+  </g>
+  {rows.map((y,i) => [21,48,75,102].map((x,j) =>
+    <rect x={x} y={y-2} width={5+(i*7+j*3)%12} height="4" rx="1"
+      fill={i%3 === 1 ? 'var(--rust)' : 'currentColor'} opacity=".82" />))}
+  {points.map(({x,y,accent},i) => <circle cx={x} cy={y} r={i%5 === 0 ? 3.1 : 2.1}
+    fill={accent ? 'var(--rust)' : 'currentColor'} />)}
+</svg>
