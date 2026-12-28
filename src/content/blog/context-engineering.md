@@ -6,6 +6,8 @@ tags: ['AI', 'LLMs', 'Context Engineering', 'RAG', 'Agents', 'Prompt Engineering
 lang: 'en'
 ---
 
+> **Further reading:** [Beyond RAG: Designing Long-Term Memory for AI Agents](/blog/agent-memory-longitudinal) explores longitudinal memory, knowledge consolidation, evolving state, and evaluation in depth.
+
 > **Prefer a visual, hands-on format?** This article has an [interactive version](/blog/context-engineering-guide) with diagrams, sliders, expandable cards, and a production checklist you can actually check off.
 
 There is a moment every developer hits when building with LLMs: the demo works brilliantly, then falls apart the moment you add real data, real conversations, or real complexity. The model starts forgetting things, hallucinating, going off-track, or simply failing to perform the task you know it's capable of.

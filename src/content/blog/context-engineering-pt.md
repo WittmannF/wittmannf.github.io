@@ -6,6 +6,8 @@ tags: ['IA', 'LLMs', 'Engenharia de Contexto', 'RAG', 'Agentes', 'Engenharia de 
 lang: 'pt'
 ---
 
+> **Leitura complementar:** [Além do RAG: Como Projetar Memória de Longo Prazo para Agentes de IA](/pt/blog/agent-memory-longitudinal-pt) aprofunda memória longitudinal, consolidação de conhecimento, estado dinâmico e avaliação.
+
 Existe um momento que todo desenvolvedor enfrenta ao trabalhar com LLMs: a demo funciona brilhantemente, depois desmorona no instante em que você adiciona dados reais, conversas reais ou complexidade real. O modelo começa a esquecer coisas, alucinar, sair do trilho ou simplesmente falhar em executar uma tarefa que você sabe que ele é capaz.
 
 Você testa outro modelo. Tenta reformular o prompt. Aumenta a temperatura, depois diminui. Nada resolve de verdade.
